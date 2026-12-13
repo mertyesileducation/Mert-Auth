@@ -1,5 +1,5 @@
-// Auth Easy: TOTP çekirdeği (RFC 6238 / RFC 4226)
-// Tüm hesaplamalar tarayıcıda Web Crypto ile yapılır; anahtarlar hiçbir yere gönderilmez.
+// Auth Easy: TOTP core (RFC 6238 / RFC 4226)
+// Everything is computed in the browser with Web Crypto; keys are never sent anywhere.
 (function (global) {
   'use strict';
 
@@ -35,11 +35,11 @@
     let url;
     try { url = new URL(String(uri).trim()); } catch { return null; }
     if (url.protocol !== 'otpauth:') return null;
-    // Tarayıcılar "otpauth://totp/Etiket" adresini farklı ayrıştırabiliyor: tür ya hostname'de ya da yolun başında olur.
+    // Browsers parse "otpauth://totp/Label" differently: the type is either the hostname or the first path segment.
     let path = url.pathname.replace(/^\/+/, '');
     let type = url.hostname.toLowerCase();
     if (!type) { type = path.split('/')[0].toLowerCase(); path = path.slice(type.length + 1); }
-    if (type !== 'totp') return { error: 'Yalnızca zamana dayalı (TOTP) kodlar destekleniyor.' };
+    if (type !== 'totp') return { error: 'err.totpOnly' };
     const p = url.searchParams;
     let label;
     try { label = decodeURIComponent(path); } catch { label = path; }
@@ -51,7 +51,7 @@
       name = label.slice(i + 1);
     }
     const secret = cleanSecret(p.get('secret'));
-    if (!isValidSecret(secret)) return { error: 'QR kodundaki gizli anahtar geçersiz.' };
+    if (!isValidSecret(secret)) return { error: 'err.qrSecret' };
     const algo = (p.get('algorithm') || 'SHA1').toUpperCase().replace('-', '');
     const digits = parseInt(p.get('digits') || '6', 10);
     const period = parseInt(p.get('period') || '30', 10);
@@ -66,7 +66,7 @@
   }
 
   function buildOtpauth(a) {
-    const label = encodeURIComponent(a.issuer ? `${a.issuer}:${a.name || ''}` : (a.name || 'Hesap'));
+    const label = encodeURIComponent(a.issuer ? `${a.issuer}:${a.name || ''}` : (a.name || 'Account'));
     const q = new URLSearchParams({ secret: a.secret, algorithm: a.algorithm || 'SHA1', digits: a.digits || 6, period: a.period || 30 });
     if (a.issuer) q.set('issuer', a.issuer);
     return `otpauth://totp/${label}?${q}`;
@@ -77,7 +77,7 @@
     const id = algorithm + ':' + secret;
     if (!keyCache.has(id)) {
       const raw = base32Decode(secret);
-      if (!raw) throw new Error('Geçersiz anahtar');
+      if (!raw) throw new Error('Invalid key');
       const hash = { SHA1: 'SHA-1', SHA256: 'SHA-256', SHA512: 'SHA-512' }[algorithm] || 'SHA-1';
       keyCache.set(id, crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash }, false, ['sign']));
     }

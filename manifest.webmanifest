@@ -1,12 +1,19 @@
 {
   "name": "Auth Easy",
   "short_name": "Auth Easy",
-  "description": "Tarayıcında çalışan, reklamsız 2FA doğrulayıcı",
-  "lang": "tr",
+  "description": "A free, ad-free 2FA authenticator that runs in your browser",
+  "lang": "en",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0a0d14",
   "theme_color": "#0a0d14",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

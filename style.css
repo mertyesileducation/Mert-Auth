@@ -235,3 +235,4 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 .settings-list .item b { display: block; }
 .settings-list .item span { font-size: .85rem; color: var(--mut); }
 .hidden { display: none !important; }
+.lang-btn { font-size: .8rem; font-weight: 800; letter-spacing: .04em; }
