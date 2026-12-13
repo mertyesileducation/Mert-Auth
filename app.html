@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Auth Easy: Kodlarım</title>
+<meta name="description" content="Tarayıcında çalışan 2FA doğrulayıcı.">
+<meta name="theme-color" content="#0a0d14">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Kilit ekranı -->
+<div class="lock-screen hidden" id="lockScreen">
+  <form class="card" id="unlockForm">
+    <img src="icon.svg" alt="" width="56" height="56">
+    <h2 style="margin:12px 0 4px">Kasa kilitli</h2>
+    <p class="muted" style="margin:0 0 18px">Devam etmek için şifreni gir.</p>
+    <input class="input" type="password" id="unlockPass" placeholder="Şifre" autocomplete="current-password" required>
+    <p class="err" id="unlockErr"></p>
+    <button class="btn" style="width:100%">Kilidi aç</button>
+  </form>
+</div>
+
+<div id="appRoot" class="hidden">
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="icon.svg" alt="">Auth Easy</a>
+      <div class="spacer"></div>
+      <button class="icon-btn hidden" id="lockBtn" title="Kilitle" aria-label="Kilitle">🔒</button>
+      <button class="icon-btn" id="themeBtn" title="Tema değiştir" aria-label="Tema değiştir">🌓</button>
+      <button class="icon-btn" id="settingsBtn" title="Ayarlar" aria-label="Ayarlar">⚙️</button>
+    </div>
+  </header>
+
+  <main class="wrap app-main">
+    <div class="toolbar" id="toolbar">
+      <div class="search"><input class="input" id="search" placeholder="Hesap ara…" autocomplete="off"></div>
+      <button class="btn" id="addBtn2">＋ Hesap ekle</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty hidden" id="empty">
+      <div class="big">🔑</div>
+      <h2>Henüz hesap yok</h2>
+      <p class="muted">İlk 2FA hesabını eklemek için QR kodu tara ya da kurulum anahtarını gir.</p>
+      <button class="btn lg" id="addBtn3">＋ İlk hesabını ekle</button>
+    </div>
+  </main>
+
+  <button class="btn fab" id="addBtn" title="Hesap ekle" aria-label="Hesap ekle">＋</button>
+</div>
+
+<!-- Hesap ekle / düzenle -->
+<dialog id="addDlg">
+  <div class="dlg-head"><h2 id="addTitle">Hesap ekle</h2><button class="icon-btn" data-close>✕</button></div>
+  <div class="dlg-body">
+    <div class="seg" id="addSeg">
+      <button data-mode="manual" class="on">⌨️ Anahtar</button>
+      <button data-mode="camera">📷 Kamera</button>
+      <button data-mode="image">🖼️ Görsel</button>
+    </div>
+
+    <div data-pane="camera" class="hidden">
+      <div class="scanner"><video id="video" playsinline muted></video><div class="frame"></div></div>
+      <p class="hint" style="text-align:center" id="camHint">QR kodu çerçevenin içine getir.</p>
+    </div>
+
+    <div data-pane="image" class="hidden">
+      <label class="drop" id="drop">
+        <input type="file" accept="image/*" id="fileIn" hidden>
+        <div style="font-size:2rem">🖼️</div>
+        <b>QR kod görselini seç</b><br><span class="hint">ya da buraya sürükle · Ctrl+V ile yapıştır</span>
+      </label>
+      <p class="err" id="imgErr"></p>
+    </div>
+
+    <form id="acctForm" data-pane="manual">
+      <div class="field">
+        <label for="fSecret">Kurulum anahtarı ya da otpauth:// bağlantısı</label>
+        <input class="input mono" id="fSecret" placeholder="JBSW Y3DP EHPK 3PXP" autocomplete="off" spellcheck="false" required>
+      </div>
+      <div class="row">
+        <div class="field"><label for="fIssuer">Site / Servis</label><input class="input" id="fIssuer" placeholder="GitHub" autocomplete="off"></div>
+        <div class="field"><label for="fName">Hesap</label><input class="input" id="fName" placeholder="kullanici@mail.com" autocomplete="off"></div>
+      </div>
+      <details class="adv">
+        <summary>Gelişmiş ayarlar</summary>
+        <div class="row">
+          <div class="field"><label for="fAlgo">Algoritma</label><select class="input" id="fAlgo"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></div>
+          <div class="field"><label for="fDigits">Hane</label><select class="input" id="fDigits"><option>6</option><option>7</option><option>8</option></select></div>
+          <div class="field"><label for="fPeriod">Süre (sn)</label><input class="input" id="fPeriod" type="number" min="5" max="300" value="30"></div>
+        </div>
+      </details>
+      <p class="err" id="formErr"></p>
+      <button class="btn" style="width:100%" id="saveBtn">Kaydet</button>
+    </form>
+  </div>
+</dialog>
+
+<!-- Ayarlar -->
+<dialog id="setDlg">
+  <div class="dlg-head"><h2>Ayarlar</h2><button class="icon-btn" data-close>✕</button></div>
+  <div class="dlg-body">
+    <div class="settings-list">
+      <div class="item"><div><b>Şifreli kasa</b><span id="encState">Kapalı: hesaplar şifresiz saklanıyor</span></div><button class="btn sm ghost" id="encBtn">Şifre belirle</button></div>
+      <div class="item"><div><b>Yedek al</b><span>Hesapları bir JSON dosyasına aktar</span></div><button class="btn sm ghost" id="exportBtn">İndir</button></div>
+      <div class="item"><div><b>Yedekten yükle</b><span>Auth Easy yedeğini ya da otpauth listesini içe aktar</span></div><button class="btn sm ghost" id="importBtn">Seç</button><input type="file" id="importIn" accept=".json,.txt,application/json,text/plain" hidden></div>
+      <div class="item"><div><b>Tümünü sil</b><span>Bu cihazdaki tüm hesapları kaldır</span></div><button class="btn sm danger" id="wipeBtn">Sil</button></div>
+    </div>
+    <p class="hint" style="margin-top:16px">Veriler yalnızca bu tarayıcıda saklanır. Tarayıcı verilerini temizlersen hesaplar da silinir; düzenli yedek al.</p>
+  </div>
+</dialog>
+
+<!-- Şifre belirle -->
+<dialog id="passDlg">
+  <div class="dlg-head"><h2 id="passTitle">Şifre belirle</h2><button class="icon-btn" data-close>✕</button></div>
+  <form class="dlg-body" id="passForm">
+    <p class="hint" style="margin-top:0">Hesapların bu şifreyle AES-256 olarak şifrelenir. <b>Şifreni unutursan veriler kurtarılamaz.</b> Kaldırmak için iki alanı da boş bırak.</p>
+    <div class="field"><label for="pass1">Yeni şifre</label><input class="input" type="password" id="pass1" autocomplete="new-password" minlength="4"></div>
+    <div class="field"><label for="pass2">Şifre (tekrar)</label><input class="input" type="password" id="pass2" autocomplete="new-password"></div>
+    <p class="err" id="passErr"></p>
+    <button class="btn" style="width:100%">Kaydet</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="totp.js"></script>
+<script src="vendor/jsQR.js" defer></script>
+<script src="app.js"></script>
+</body>
+</html>
