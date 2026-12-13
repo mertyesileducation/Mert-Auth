@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en" data-title-key="meta.title.home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Auth Easy: Tarayıcında Ücretsiz 2FA Doğrulayıcı</title>
-<meta name="description" content="GitHub, Google, Instagram ve diğer sitelerin iki adımlı doğrulama (2FA) kodlarını tarayıcında üret. Kurulum yok, hesap yok, reklam yok. Anahtarların cihazından çıkmaz.">
+<title>Auth Easy: Free 2FA Authenticator in Your Browser</title>
+<meta name="description" data-i18n-content="meta.desc.home" content="Generate two-factor authentication (2FA) codes for GitHub, Google, Instagram and more right in your browser. No install, no account, no ads. Your keys never leave your device.">
 <meta name="theme-color" content="#0a0d14">
-<meta property="og:title" content="Auth Easy: Tarayıcında 2FA Doğrulayıcı">
-<meta property="og:description" content="2FA kodlarını saniyeler içinde üret. Ücretsiz, açık kaynak, reklamsız; anahtarların cihazından çıkmaz.">
+<meta property="og:title" content="Auth Easy: 2FA Authenticator in Your Browser">
+<meta property="og:description" content="Generate 2FA codes in seconds. Free, open source, no ads. Your keys never leave your device.">
 <meta property="og:type" content="website">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
+<script src="i18n.js"></script>
 </head>
 <body>
 
@@ -19,14 +20,15 @@
   <div class="wrap">
     <a class="brand" href="./"><img src="icon.svg" alt="">Auth Easy</a>
     <nav class="links">
-      <a href="#ozellikler">Özellikler</a>
-      <a href="#nasil">Nasıl çalışır?</a>
-      <a href="#sss">SSS</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
       <a href="https://github.com/mertyesileducation/auth-easy" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <div class="spacer"></div>
-    <button class="icon-btn" id="themeBtn" title="Tema değiştir" aria-label="Tema değiştir">🌓</button>
-    <a class="btn sm" href="app.html">Uygulamayı aç</a>
+    <button class="icon-btn lang-btn" data-lang-btn data-i18n-title="btn.lang" title="Change language">TR</button>
+    <button class="icon-btn" id="themeBtn" data-i18n-title="btn.theme" title="Toggle theme">🌓</button>
+    <a class="btn sm" href="app.html" data-i18n="btn.openApp">Open app</a>
   </div>
 </header>
 
@@ -34,83 +36,83 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="pill"><b>●</b> Ücretsiz · Açık kaynak · Reklamsız</span>
-        <h1>İki adımlı doğrulama,<br><span class="gradient-text">artık çok kolay.</span></h1>
-        <p class="lead">GitHub, Google, Instagram ve 2FA destekleyen her sitenin 6 haneli kodunu tarayıcında anında üret. Kurulum yok, üyelik yok. Anahtarların cihazından hiç çıkmaz.</p>
+        <span class="pill"><b>●</b> <span data-i18n="hero.pill">Free · Open source · No ads</span></span>
+        <h1 data-i18n-html="hero.title">Two-factor authentication,<br><span class="gradient-text">made easy.</span></h1>
+        <p class="lead" data-i18n="hero.lead">Get the 6-digit code for GitHub, Google, Instagram and any site that supports 2FA, instantly in your browser. No install, no sign-up. Your keys never leave your device.</p>
         <div class="cta">
-          <a class="btn lg" href="app.html">Hemen başla →</a>
-          <a class="btn lg ghost" href="#nasil">Nasıl çalışır?</a>
+          <a class="btn lg" href="app.html" data-i18n="hero.start">Get started →</a>
+          <a class="btn lg ghost" href="#how" data-i18n="hero.how">How it works</a>
         </div>
         <div class="trust">
-          <span>🔒 %100 tarayıcıda</span>
-          <span>📴 Çevrimdışı çalışır</span>
-          <span>📱 Telefona kurulur</span>
+          <span data-i18n="hero.t1">🔒 100% in your browser</span>
+          <span data-i18n="hero.t2">📴 Works offline</span>
+          <span data-i18n="hero.t3">📱 Installable on your phone</span>
         </div>
       </div>
 
-      <div class="card demo" aria-label="Canlı örnek">
-        <div class="demo-title"><span>Canlı örnek</span><span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="card demo">
+        <div class="demo-title"><span data-i18n="demo.title">Live preview</span><span class="dots"><i></i><i></i><i></i></span></div>
         <div id="demoList" style="display:grid;gap:10px"></div>
-        <p class="hint" style="margin:14px 0 0;text-align:center">Bu kodlar örnek anahtarlarla gerçek zamanlı üretiliyor.</p>
+        <p class="hint" style="margin:14px 0 0;text-align:center" data-i18n="demo.note">These codes are generated in real time from sample keys.</p>
       </div>
     </div>
   </section>
 
-  <section class="block" id="ozellikler">
+  <section class="block" id="features">
     <div class="wrap">
-      <h2>İhtiyacın olan her şey</h2>
-      <p class="sub">Google Authenticator, Authy ve Microsoft Authenticator ile aynı standart. Sade, hızlı ve gizliliğine saygılı.</p>
+      <h2 data-i18n="feat.title">Everything you need</h2>
+      <p class="sub" data-i18n="feat.sub">The same standard as Google Authenticator, Authy and Microsoft Authenticator.</p>
       <div class="features">
-        <div class="card feature"><div class="ic">📷</div><h3>QR kod tarama</h3><p>Kamerayla tara, ekran görüntüsü yükle ya da anahtarı elle yapıştır.</p></div>
-        <div class="card feature"><div class="ic">⚡</div><h3>Tek dokunuşla kopyala</h3><p>Koda tıkla, panoya kopyalansın. Sıradaki kod da önceden görünür.</p></div>
-        <div class="card feature"><div class="ic">🔐</div><h3>Şifreli kasa</h3><p>İstersen anahtarlarını AES-256 ile şifrele; açmak için yalnızca senin şifren gerekir.</p></div>
-        <div class="card feature"><div class="ic">💾</div><h3>Yedekle ve taşı</h3><p>Tüm hesaplarını bir dosyaya aktar, başka bir cihazda tek tıkla geri yükle.</p></div>
-        <div class="card feature"><div class="ic">📴</div><h3>Çevrimdışı ve kurulabilir</h3><p>İnternet olmadan çalışır. "Ana ekrana ekle" ile uygulama gibi kullan.</p></div>
-        <div class="card feature"><div class="ic">🧩</div><h3>Gelişmiş seçenekler</h3><p>SHA-1, SHA-256, SHA-512 ile 6, 7 ya da 8 haneli kodlar ve özel süreler.</p></div>
+        <div class="card feature"><div class="ic">📷</div><h3 data-i18n="feat.qr.t">QR code scanning</h3><p data-i18n="feat.qr.d"></p></div>
+        <div class="card feature"><div class="ic">⚡</div><h3 data-i18n="feat.copy.t">One-tap copy</h3><p data-i18n="feat.copy.d"></p></div>
+        <div class="card feature"><div class="ic">🔐</div><h3 data-i18n="feat.vault.t">Encrypted vault</h3><p data-i18n="feat.vault.d"></p></div>
+        <div class="card feature"><div class="ic">💾</div><h3 data-i18n="feat.backup.t">Back up and move</h3><p data-i18n="feat.backup.d"></p></div>
+        <div class="card feature"><div class="ic">📴</div><h3 data-i18n="feat.offline.t">Offline and installable</h3><p data-i18n="feat.offline.d"></p></div>
+        <div class="card feature"><div class="ic">🧩</div><h3 data-i18n="feat.adv.t">Advanced options</h3><p data-i18n="feat.adv.d"></p></div>
       </div>
     </div>
   </section>
 
-  <section class="block" id="nasil">
+  <section class="block" id="how">
     <div class="wrap">
-      <h2>3 adımda hazırsın</h2>
-      <p class="sub">GitHub artık 2FA'yı zorunlu tutuyor. Telefonuna uygulama yüklemeden bir dakikada kurabilirsin.</p>
+      <h2 data-i18n="how.title">Ready in 3 steps</h2>
+      <p class="sub" data-i18n="how.sub"></p>
       <div class="steps">
-        <div class="card step"><h3>2FA'yı aç</h3><p>Sitenin güvenlik ayarlarında "Authenticator uygulaması" seçeneğini seç. Bir QR kod göreceksin.</p></div>
-        <div class="card step"><h3>Auth Easy'ye ekle</h3><p>QR kodu kamerayla tara, ekran görüntüsünü yükle ya da "kurulum anahtarını" yapıştır.</p></div>
-        <div class="card step"><h3>Kodu gir</h3><p>Koda tıkla, kopyalansın. Siteye yapıştır, bitti. Kodlar her 30 saniyede yenilenir.</p></div>
+        <div class="card step"><h3 data-i18n="how.1.t">Turn on 2FA</h3><p data-i18n="how.1.d"></p></div>
+        <div class="card step"><h3 data-i18n="how.2.t">Add it to Auth Easy</h3><p data-i18n="how.2.d"></p></div>
+        <div class="card step"><h3 data-i18n="how.3.t">Enter the code</h3><p data-i18n="how.3.d"></p></div>
       </div>
     </div>
   </section>
 
   <section class="block">
     <div class="wrap" style="max-width:760px">
-      <h2>Neden Auth Easy?</h2>
-      <p class="sub">Eski sürümle (Mert Auth) farkı</p>
+      <h2 data-i18n="cmp.title">Why Auth Easy?</h2>
+      <p class="sub" data-i18n="cmp.sub"></p>
       <div class="card" style="overflow:hidden">
         <table class="compare">
-          <tr><th></th><th>Auth Easy</th><th>Mert Auth (eski)</th></tr>
-          <tr><td>Anahtar sunucuya gider mi?</td><td>Hayır, tarayıcıda hesaplanır</td><td>Evet</td></tr>
-          <tr><td>QR kod tarama</td><td>Kamera ve görsel</td><td>Yok</td></tr>
-          <tr><td>Birden çok hesabın canlı kodları</td><td>Hepsi aynı ekranda</td><td>Tek tek</td></tr>
-          <tr><td>Şifreli saklama</td><td>AES-256</td><td>Yok</td></tr>
-          <tr><td>Çevrimdışı çalışma</td><td>Var</td><td>Yok</td></tr>
-          <tr><td>Ücretsiz barındırma</td><td>GitHub Pages</td><td>PHP sunucusu gerekir</td></tr>
+          <tr><th></th><th data-i18n="cmp.h.new">Auth Easy</th><th data-i18n="cmp.h.old">Mert Auth (old)</th></tr>
+          <tr><td data-i18n="cmp.r1"></td><td data-i18n="cmp.r1.n"></td><td data-i18n="cmp.r1.o"></td></tr>
+          <tr><td data-i18n="cmp.r2"></td><td data-i18n="cmp.r2.n"></td><td data-i18n="cmp.r2.o"></td></tr>
+          <tr><td data-i18n="cmp.r3"></td><td data-i18n="cmp.r3.n"></td><td data-i18n="cmp.r3.o"></td></tr>
+          <tr><td data-i18n="cmp.r4"></td><td data-i18n="cmp.r4.n"></td><td data-i18n="cmp.r4.o"></td></tr>
+          <tr><td data-i18n="cmp.r5"></td><td data-i18n="cmp.r5.n"></td><td data-i18n="cmp.r5.o"></td></tr>
+          <tr><td data-i18n="cmp.r6"></td><td data-i18n="cmp.r6.n"></td><td data-i18n="cmp.r6.o"></td></tr>
         </table>
       </div>
     </div>
   </section>
 
-  <section class="block" id="sss">
+  <section class="block" id="faq">
     <div class="wrap">
-      <h2>Sık sorulan sorular</h2>
-      <p class="sub">Aklına takılan bir şey mi var?</p>
+      <h2 data-i18n="faq.title">Frequently asked questions</h2>
+      <p class="sub" data-i18n="faq.sub"></p>
       <div class="faq">
-        <details class="card"><summary>Anahtarlarım nerede saklanıyor?</summary><p>Yalnızca bu tarayıcının yerel depolamasında. Hiçbir sunucuya, veritabanına ya da üçüncü tarafa gönderilmez. Uygulama tamamen statik bir sayfadır.</p></details>
-        <details class="card"><summary>Tarayıcı verilerini silersem ne olur?</summary><p>Kayıtlı hesapların da silinir. Bu yüzden Ayarlar'dan düzenli yedek almanı öneririz. Sitelerin verdiği kurtarma kodlarını da güvenli bir yerde sakla.</p></details>
-        <details class="card"><summary>Hangi sitelerle çalışır?</summary><p>"Authenticator uygulaması" ile 2FA sunan her siteyle çalışır: GitHub, Google, Microsoft, Instagram, Discord, Binance, AWS ve daha fazlası.</p></details>
-        <details class="card"><summary>Şifreli kasa nasıl çalışıyor?</summary><p>Şifren PBKDF2 (310.000 tur) ile bir anahtara dönüştürülür ve hesapların AES-GCM 256 ile şifrelenir. Şifreni unutursan veriler kurtarılamaz.</p></details>
-        <details class="card"><summary>Kod neden kabul edilmiyor?</summary><p>TOTP kodları saate bağlıdır. Cihazının saatinin otomatik ayarlı olduğundan emin ol.</p></details>
+        <details class="card"><summary data-i18n="faq.1.q"></summary><p data-i18n="faq.1.a"></p></details>
+        <details class="card"><summary data-i18n="faq.2.q"></summary><p data-i18n="faq.2.a"></p></details>
+        <details class="card"><summary data-i18n="faq.3.q"></summary><p data-i18n="faq.3.a"></p></details>
+        <details class="card"><summary data-i18n="faq.4.q"></summary><p data-i18n="faq.4.a"></p></details>
+        <details class="card"><summary data-i18n="faq.5.q"></summary><p data-i18n="faq.5.a"></p></details>
       </div>
     </div>
   </section>
@@ -118,9 +120,9 @@
   <section class="block">
     <div class="wrap">
       <div class="card final">
-        <h2>Hesaplarını bugün güvene al</h2>
-        <p class="muted" style="margin:0 0 24px">Ücretsiz, hızlı ve tamamen senin kontrolünde.</p>
-        <a class="btn lg" href="app.html">Auth Easy'yi aç →</a>
+        <h2 data-i18n="final.title">Secure your accounts today</h2>
+        <p class="muted" style="margin:0 0 24px" data-i18n="final.sub"></p>
+        <a class="btn lg" href="app.html" data-i18n="final.btn">Open Auth Easy →</a>
       </div>
     </div>
   </section>
@@ -128,14 +130,14 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Mert Yeşil Education and Technology · MIT Lisansı</span>
-    <span><a href="https://github.com/mertyesileducation/auth-easy" target="_blank" rel="noopener">Kaynak kodu GitHub'da</a></span>
+    <span>© 2026 Mert Yeşil Education and Technology · <span data-i18n="footer.license">MIT License</span></span>
+    <span><a href="https://github.com/mertyesileducation/auth-easy" target="_blank" rel="noopener" data-i18n="footer.source">Source code on GitHub</a></span>
   </div>
 </footer>
 
 <script src="totp.js"></script>
 <script>
-  // Tema
+  // Theme
   const root = document.documentElement;
   const savedTheme = localStorage.getItem('authEasy.theme');
   if (savedTheme) root.dataset.theme = savedTheme;
@@ -144,15 +146,15 @@
     localStorage.setItem('authEasy.theme', root.dataset.theme);
   };
 
-  // Canlı örnek kartlar (gerçek olmayan örnek anahtarlar)
+  // Live preview cards (sample keys, not real accounts)
   const demo = [
-    { issuer: 'GitHub', name: 'ornek@mail.com', secret: 'JBSWY3DPEHPK3PXP' },
-    { issuer: 'Google', name: 'ornek@gmail.com', secret: 'GEZDGNBVGY3TQOJQGEZDGNBV' },
-    { issuer: 'Instagram', name: '@ornek', secret: 'KRSXG5CTMVRXEZLUKN2XAZLS' },
+    { issuer: 'GitHub', name: 'you@example.com', secret: 'JBSWY3DPEHPK3PXP' },
+    { issuer: 'Google', name: 'you@gmail.com', secret: 'GEZDGNBVGY3TQOJQGEZDGNBV' },
+    { issuer: 'Instagram', name: '@you', secret: 'KRSXG5CTMVRXEZLUKN2XAZLS' },
   ];
   const list = document.getElementById('demoList');
   list.innerHTML = demo.map((a, i) => `
-    <div class="acct" data-i="${i}" title="Kopyalamak için tıkla">
+    <div class="acct" data-i="${i}">
       <div class="avatar" style="background:${TOTP.avatarColor(a.issuer)}">${a.issuer[0]}</div>
       <div class="info"><div class="issuer">${a.issuer}</div><div class="name">${a.name}</div><div class="code">--- ---</div></div>
       <div class="ring">${TOTP.ringSVG()}</div>

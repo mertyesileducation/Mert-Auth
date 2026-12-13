@@ -1,18 +1,20 @@
-// Auth Easy: uygulama mantığı
+// Auth Easy: app logic
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const STORE = 'authEasy.vault';
-  const LEGACY = 'merta_keys'; // eski Mert Auth kayıtları
+  const LEGACY = 'merta_keys'; // old Mert Auth entries
+  const t = (k, v) => I18N.t(k, v);
+  const setKey = (el, key) => { el.dataset.i18n = key; el.textContent = t(key); };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   let accounts = [];
-  let vaultKey = null;   // şifreli kasa açıkken bellekteki AES anahtarı
+  let vaultKey = null;   // AES key kept in memory while the vault is unlocked
   let vaultSalt = null;
   let editingId = null;
 
-  // ---------- Tema ----------
+  // ---------- Theme ----------
   const root = document.documentElement;
   if (localStorage.getItem('authEasy.theme')) root.dataset.theme = localStorage.getItem('authEasy.theme');
   $('#themeBtn').onclick = () => {
@@ -20,7 +22,7 @@
     localStorage.setItem('authEasy.theme', root.dataset.theme);
   };
 
-  // ---------- Bildirim ----------
+  // ---------- Toast ----------
   let toastT;
   function toast(msg) {
     const t = $('#toast');
@@ -30,7 +32,7 @@
     toastT = setTimeout(() => t.classList.remove('show'), 1800);
   }
 
-  // ---------- Şifreleme (PBKDF2 + AES-GCM) ----------
+  // ---------- Encryption (PBKDF2 + AES-GCM) ----------
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   async function deriveKey(pass, salt) {
@@ -47,7 +49,7 @@
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
-  // ---------- Depolama ----------
+  // ---------- Storage ----------
   function readVault() {
     try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; }
   }
@@ -72,7 +74,7 @@
     return n;
   }
 
-  // ---------- Hesap modeli ----------
+  // ---------- Account model ----------
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   function toAccount(input, extra = {}) {
     const raw = String(input || '').trim();
@@ -89,27 +91,27 @@
     return { id: uid(), ...a };
   }
 
-  // ---------- Liste ----------
+  // ---------- List ----------
   function render() {
-    const q = $('#search').value.trim().toLocaleLowerCase('tr');
-    const items = accounts.filter(a => !q || `${a.issuer} ${a.name}`.toLocaleLowerCase('tr').includes(q));
+    const q = $('#search').value.trim().toLocaleLowerCase(I18N.lang);
+    const items = accounts.filter(a => !q || `${a.issuer} ${a.name}`.toLocaleLowerCase(I18N.lang).includes(q));
     $('#empty').classList.toggle('hidden', accounts.length > 0);
     $('#toolbar').classList.toggle('hidden', accounts.length === 0);
     $('#addBtn').classList.toggle('hidden', accounts.length === 0);
     $('#list').innerHTML = items.map(a => {
-      const title = a.issuer || a.name || 'Hesap';
-      return `<div class="acct" data-id="${a.id}" title="Kopyalamak için tıkla" tabindex="0">
-        <div class="avatar" style="background:${TOTP.avatarColor(title)}">${esc(title[0].toLocaleUpperCase('tr'))}</div>
+      const title = a.issuer || a.name || t('card.default');
+      return `<div class="acct" data-id="${a.id}" title="${t('card.copyHint')}" tabindex="0">
+        <div class="avatar" style="background:${TOTP.avatarColor(title)}">${esc(title[0].toLocaleUpperCase(I18N.lang))}</div>
         <div class="info">
           <div class="issuer">${esc(title)}</div>
           ${a.issuer && a.name ? `<div class="name">${esc(a.name)}</div>` : ''}
           <div class="code">--- ---</div>
-          <div class="next">sonraki: <span>---</span></div>
+          <div class="next">${t('card.next')} <span>---</span></div>
         </div>
         <div class="ring">${TOTP.ringSVG()}</div>
-        <button class="icon-btn menu-btn" data-menu="${a.id}" title="Seçenekler" aria-label="Seçenekler">⋮</button>
+        <button class="icon-btn menu-btn" data-menu="${a.id}" title="${t('card.options')}" aria-label="${t('card.options')}">⋮</button>
       </div>`;
-    }).join('') || (accounts.length ? '<p class="muted">Sonuç bulunamadı.</p>' : '');
+    }).join('') || (accounts.length ? `<p class="muted">${t('noResults')}</p>` : '');
     tick();
   }
 
@@ -128,7 +130,7 @@
         el.querySelector('.next span').textContent = TOTP.formatCode(nxt);
         TOTP.updateRing(el.querySelector('.ring'), left, a.period);
       } catch {
-        el.querySelector('.code').textContent = 'Hata';
+        el.querySelector('.code').textContent = t('card.error');
       }
     }
   }
@@ -143,13 +145,13 @@
     }
   }
 
-  // Kart tıklamaları
+  // Card clicks
   $('#list').addEventListener('click', e => {
     const menuBtn = e.target.closest('[data-menu]');
     closeMenus();
     if (menuBtn) { e.stopPropagation(); openMenu(menuBtn); return; }
     const card = e.target.closest('.acct');
-    if (card && card.dataset.code) { copy(card.dataset.code); toast('✓ Kod kopyalandı'); }
+    if (card && card.dataset.code) { copy(card.dataset.code); toast(t('toast.copied')); }
   });
   $('#list').addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.classList.contains('acct')) e.target.click();
@@ -160,7 +162,7 @@
     const id = btn.dataset.menu;
     const m = document.createElement('div');
     m.className = 'menu';
-    m.innerHTML = `<button data-act="edit">✏️ Düzenle</button><button data-act="up">⬆️ Yukarı taşı</button><button data-act="del" class="del">🗑️ Sil</button>`;
+    m.innerHTML = `<button data-act="edit">${t('menu.edit')}</button><button data-act="up">${t('menu.up')}</button><button data-act="del" class="del">${t('menu.del')}</button>`;
     m.onclick = async e => {
       e.stopPropagation();
       const act = e.target.dataset.act;
@@ -170,8 +172,8 @@
       if (act === 'up' && i > 0) { [accounts[i - 1], accounts[i]] = [accounts[i], accounts[i - 1]]; await persist(); render(); }
       if (act === 'del') {
         const a = accounts[i];
-        if (confirm(`"${a.issuer || a.name || 'Hesap'}" silinsin mi?\n\nBu siteye giriş yapabilmek için önce 2FA'yı kapattığından ya da kurtarma kodların olduğundan emin ol.`)) {
-          accounts.splice(i, 1); await persist(); render(); toast('Hesap silindi');
+        if (confirm(t('confirm.del', { name: a.issuer || a.name || t('card.default') }))) {
+          accounts.splice(i, 1); await persist(); render(); toast(t('toast.deleted'));
         }
       }
     };
@@ -179,7 +181,7 @@
   }
   $('#search').oninput = render;
 
-  // ---------- Hesap ekle / düzenle ----------
+  // ---------- Add / edit account ----------
   const addDlg = $('#addDlg');
   function setMode(mode) {
     $$('#addSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
@@ -190,7 +192,7 @@
 
   function openAdd(acct = null) {
     editingId = acct ? acct.id : null;
-    $('#addTitle').textContent = acct ? 'Hesabı düzenle' : 'Hesap ekle';
+    setKey($('#addTitle'), acct ? 'edit.title' : 'add.title');
     $('#addSeg').classList.toggle('hidden', !!acct);
     $('#fSecret').value = acct ? acct.secret : '';
     $('#fSecret').readOnly = !!acct;
@@ -206,15 +208,15 @@
   }
   ['#addBtn', '#addBtn2', '#addBtn3'].forEach(s => $(s).onclick = () => openAdd());
 
-  // otpauth bağlantısı yapıştırılınca alanları otomatik doldur
+  // Auto-fill the fields when an otpauth link is pasted
   $('#fSecret').addEventListener('input', () => {
     const v = $('#fSecret').value.trim();
     if (/^otpauth:/i.test(v)) fillFromUri(v);
   });
   function fillFromUri(uri) {
     const p = TOTP.parseOtpauth(uri);
-    if (!p) { $('#formErr').textContent = 'Bu bir 2FA QR kodu değil.'; return false; }
-    if (p.error) { $('#formErr').textContent = p.error; return false; }
+    if (!p) { $('#formErr').textContent = t('err.notqr'); return false; }
+    if (p.error) { $('#formErr').textContent = t(p.error); return false; }
     $('#fSecret').value = p.secret;
     $('#fIssuer').value = p.issuer;
     $('#fName').value = p.name;
@@ -227,11 +229,11 @@
   function onQrText(text) {
     stopCamera();
     if (/^otpauth-migration:/i.test(text)) {
-      $('#imgErr').textContent = 'Google Authenticator dışa aktarma QR kodları henüz desteklenmiyor. Sitenin kendi 2FA QR kodunu kullan.';
+      $('#imgErr').textContent = t('err.migration');
       return;
     }
     setMode('manual');
-    if (fillFromUri(text)) { toast('✓ QR kod okundu'); $('#fIssuer').focus(); }
+    if (fillFromUri(text)) { toast(t('toast.qr')); $('#fIssuer').focus(); }
   }
 
   $('#acctForm').onsubmit = async e => {
@@ -247,17 +249,17 @@
       Object.assign(accounts.find(a => a.id === editingId), extra);
     } else {
       const a = toAccount($('#fSecret').value, extra);
-      if (!a) { $('#formErr').textContent = 'Geçersiz anahtar. Yalnızca A–Z ve 2–7 karakterleri içermeli.'; return; }
-      if (accounts.some(x => x.secret === a.secret && x.issuer === a.issuer && x.name === a.name)) { $('#formErr').textContent = 'Bu hesap zaten ekli.'; return; }
+      if (!a) { $('#formErr').textContent = t('err.secret'); return; }
+      if (accounts.some(x => x.secret === a.secret && x.issuer === a.issuer && x.name === a.name)) { $('#formErr').textContent = t('err.dup'); return; }
       accounts.unshift(a);
     }
     await persist();
     addDlg.close();
     render();
-    toast(editingId ? '✓ Hesap güncellendi' : '✓ Hesap eklendi');
+    toast(t(editingId ? 'toast.updated' : 'toast.added'));
   };
 
-  // ---------- QR: kamera ----------
+  // ---------- QR: camera ----------
   let stream = null, scanTimer = null;
   const scanCanvas = document.createElement('canvas');
   const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
@@ -272,8 +274,8 @@
   }
   async function startCamera() {
     const video = $('#video');
-    $('#camHint').textContent = 'QR kodu çerçevenin içine getir.';
-    if (!navigator.mediaDevices?.getUserMedia) { $('#camHint').textContent = 'Bu tarayıcı kamerayı desteklemiyor. "Görsel" sekmesini kullan.'; return; }
+    setKey($('#camHint'), 'cam.hint');
+    if (!navigator.mediaDevices?.getUserMedia) { setKey($('#camHint'), 'cam.unsupported'); return; }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
       video.srcObject = stream;
@@ -284,7 +286,7 @@
         if (text) onQrText(text);
       }, 250);
     } catch {
-      $('#camHint').textContent = 'Kameraya erişilemedi. İzin verdiğinden emin ol ya da "Görsel" sekmesini kullan.';
+      setKey($('#camHint'), 'cam.denied');
     }
   }
   function stopCamera() {
@@ -294,7 +296,7 @@
   }
   addDlg.addEventListener('close', stopCamera);
 
-  // ---------- QR: görsel ----------
+  // ---------- QR: image ----------
   function decodeImageFile(file) {
     if (!file || !file.type.startsWith('image/')) return;
     const url = URL.createObjectURL(file);
@@ -303,7 +305,7 @@
       const text = decodeFrom(img, img.naturalWidth, img.naturalHeight);
       URL.revokeObjectURL(url);
       if (text) onQrText(text);
-      else $('#imgErr').textContent = 'Görselde QR kod bulunamadı. Daha net bir görüntü dene.';
+      else $('#imgErr').textContent = t('img.none');
     };
     img.src = url;
   }
@@ -319,14 +321,14 @@
     decodeImageFile(file);
   });
 
-  // ---------- Diyalog kapatma ----------
+  // ---------- Closing dialogs ----------
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
   $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 
-  // ---------- Ayarlar ----------
+  // ---------- Settings ----------
   function refreshSettings() {
-    $('#encState').textContent = vaultKey ? 'Açık: hesaplar AES-256 ile şifreli' : 'Kapalı: hesaplar şifresiz saklanıyor';
-    $('#encBtn').textContent = vaultKey ? 'Değiştir' : 'Şifre belirle';
+    setKey($('#encState'), vaultKey ? 'set.encOn' : 'set.encOff');
+    setKey($('#encBtn'), vaultKey ? 'set.encChange' : 'set.encSet');
     $('#lockBtn').classList.toggle('hidden', !vaultKey);
   }
   $('#settingsBtn').onclick = () => { refreshSettings(); $('#setDlg').showModal(); };
@@ -334,36 +336,36 @@
   $('#encBtn').onclick = () => {
     $('#pass1').value = $('#pass2').value = '';
     $('#passErr').textContent = '';
-    $('#passTitle').textContent = vaultKey ? 'Şifreyi değiştir' : 'Şifre belirle';
+    setKey($('#passTitle'), vaultKey ? 'pass.change' : 'pass.set');
     $('#passDlg').showModal();
   };
   $('#passForm').onsubmit = async e => {
     e.preventDefault();
     const p1 = $('#pass1').value, p2 = $('#pass2').value;
-    if (p1 !== p2) { $('#passErr').textContent = 'Şifreler eşleşmiyor.'; return; }
+    if (p1 !== p2) { $('#passErr').textContent = t('pass.mismatch'); return; }
     if (!p1) {
-      if (vaultKey && !confirm('Şifre kaldırılsın mı? Hesaplar şifresiz saklanacak.')) return;
+      if (vaultKey && !confirm(t('pass.confirmRemove'))) return;
       vaultKey = vaultSalt = null;
     } else {
-      if (p1.length < 4) { $('#passErr').textContent = 'Şifre en az 4 karakter olmalı.'; return; }
+      if (p1.length < 4) { $('#passErr').textContent = t('pass.short'); return; }
       vaultSalt = crypto.getRandomValues(new Uint8Array(16));
       vaultKey = await deriveKey(p1, vaultSalt);
     }
     await persist();
     $('#passDlg').close();
     refreshSettings();
-    toast(vaultKey ? '🔒 Kasa şifrelendi' : 'Şifre kaldırıldı');
+    toast(t(vaultKey ? 'toast.encOn' : 'toast.encOff'));
   };
   $('#lockBtn').onclick = () => location.reload();
 
   $('#exportBtn').onclick = () => {
-    if (!accounts.length) { toast('Dışa aktarılacak hesap yok'); return; }
-    if (!confirm('Yedek dosyası anahtarlarını ŞİFRESİZ içerir. Güvenli bir yerde sakla ve kimseyle paylaşma. Devam edilsin mi?')) return;
+    if (!accounts.length) { toast(t('toast.noExport')); return; }
+    if (!confirm(t('export.confirm'))) return;
     const data = { app: 'auth-easy', v: 1, exported: new Date().toISOString(), accounts: accounts.map(({ id, ...a }) => ({ ...a, uri: TOTP.buildOtpauth(a) })) };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `auth-easy-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${t('export.file')}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -387,19 +389,20 @@
     }
     await persist();
     render();
-    toast(n ? `✓ ${n} hesap içe aktarıldı` : 'Yeni hesap bulunamadı');
+    toast(n ? t('toast.imported', { n }) : t('toast.noImport'));
   };
   $('#wipeBtn').onclick = async () => {
     if (!accounts.length) return;
-    if (prompt(`Tüm ${accounts.length} hesap silinecek. Onaylamak için SİL yaz:`)?.trim().toLocaleUpperCase('tr') !== 'SİL') return;
+    const word = t('wipe.word');
+    if (prompt(t('wipe.prompt', { n: accounts.length }))?.trim().toLocaleUpperCase(I18N.lang) !== word) return;
     accounts = [];
     await persist();
     $('#setDlg').close();
     render();
-    toast('Tüm hesaplar silindi');
+    toast(t('toast.wiped'));
   };
 
-  // ---------- Başlangıç ----------
+  // ---------- Startup ----------
   function showApp() {
     $('#lockScreen').classList.add('hidden');
     $('#appRoot').classList.remove('hidden');
@@ -414,7 +417,7 @@
       $('#unlockPass').focus();
       $('#unlockForm').onsubmit = async e => {
         e.preventDefault();
-        $('#unlockErr').textContent = 'Açılıyor…';
+        $('#unlockErr').textContent = t('lock.opening');
         try {
           const salt = unb64(v.enc.salt);
           const key = await deriveKey($('#unlockPass').value, salt);
@@ -423,7 +426,7 @@
           if (migrateLegacy()) await persist();
           showApp();
         } catch {
-          $('#unlockErr').textContent = 'Şifre yanlış.';
+          $('#unlockErr').textContent = t('lock.wrong');
           $('#unlockPass').select();
         }
       };
@@ -433,9 +436,9 @@
     const migrated = migrateLegacy();
     if (migrated) await persist();
     showApp();
-    if (migrated) toast(`✓ Eski Mert Auth'tan ${migrated} anahtar taşındı`);
+    if (migrated) toast(t('toast.migrated', { n: migrated }));
 
-    // ?secret= ya da #otpauth://... ile gelen bağlantı (eski sürümle uyumluluk)
+    // Links with ?secret= or #otpauth://... (compatible with the old version)
     const params = new URLSearchParams(location.search);
     const incoming = params.get('secret') || (location.hash.startsWith('#otpauth') ? decodeURIComponent(location.hash.slice(1)) : '');
     if (incoming) {
@@ -445,6 +448,7 @@
       if (/^otpauth:/i.test(incoming)) fillFromUri(incoming);
     }
   }
+  document.addEventListener('langchange', () => { if (!$('#appRoot').classList.contains('hidden')) { refreshSettings(); render(); } });
   init();
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
