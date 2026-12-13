@@ -27,9 +27,32 @@ English · [Türkçe](#-türkçe)
 - 💾 **Back up and restore:** JSON file or an `otpauth://` list
 - 🔎 Search, edit and reorder
 - 🧩 SHA-1 / SHA-256 / SHA-512, 6 / 7 / 8 digits, custom period
-- 📴 **Works offline (PWA):** install it with "Add to Home Screen"
+- 💻 **Install on your computer (PWA):** Windows, macOS, Linux and ChromeOS, with its own window and icon, works offline
+- ⏰ **Backup reminders:** reminds you to back up every few days
 - 🌓 Dark and light themes
 - 🌍 English and Turkish (open with `?lang=tr` for Turkish)
+
+## 💻 Install on your computer
+
+Open [the app](https://mertyesileducation.github.io/auth-easy/app.html) and:
+
+- **Chrome / Edge:** click the install icon (⊕) at the right end of the address bar, or the **⬇ Install** button in the app.
+- **Safari (macOS):** *File → Add to Dock*.
+- **Firefox:** installing web apps is not supported; use Chrome, Edge or Safari.
+
+## 🆚 Compared with other apps
+
+| | Auth Easy | Google Authenticator | Authy | Microsoft Authenticator |
+|---|:-:|:-:|:-:|:-:|
+| Free | ✓ | ✓ | ✓ | ✓ |
+| Works on computers | ✓ | ✗ | ✗ (ended in 2024) | ✗ |
+| Open source | ✓ | ✗ | ✗ | ✗ |
+| Use without installing | ✓ | ✗ | ✗ | ✗ |
+| No phone number required | ✓ | ✓ | ✗ | ✓ |
+| Back up to a file | ✓ | Only via QR to another phone | ✗ | ✗ |
+| Regular backup reminders | ✓ | ✗ | ✗ | ✗ |
+
+<sub>Based on publicly available information as of December 2026. Trademarks belong to their owners.</sub>
 
 ## 🔒 Privacy
 
@@ -61,6 +84,7 @@ Then open `http://localhost:8000`. The camera only works over `https` or on `loc
 | `app.html`, `app.js` | The app |
 | `totp.js` | TOTP core (RFC 6238 / 4226) |
 | `i18n.js` | English and Turkish texts |
+| `pwa.js` | Offline support and the install button |
 | `style.css` | Shared design |
 | `sw.js`, `manifest.webmanifest` | Offline support and installability |
 | `vendor/jsQR.js` | QR code decoder ([jsQR](https://github.com/cozmo/jsQR), Apache-2.0) |
@@ -80,7 +104,8 @@ To add a language, copy the `en` block in `i18n.js`, translate it, and add the l
 - QR kodu kamerayla tara, ekran görüntüsü yükle ya da kurulum anahtarını yapıştır.
 - Tüm hesapların kodları canlı olarak aynı ekranda; koda tıklayınca kopyalanır.
 - İsteğe bağlı şifreli kasa (AES-256), yedekleme ve geri yükleme.
-- İnternet olmadan çalışır, telefona uygulama gibi kurulur.
+- Bilgisayara masaüstü uygulaması (PWA) olarak kurulur, internetsiz çalışır.
+- 2-3 günde bir yedek almanı hatırlatır.
 
 Uygulama varsayılan olarak İngilizce açılır. Sağ üstteki **TR** düğmesiyle Türkçeye geçebilir ya da bağlantının sonuna `?lang=tr` ekleyebilirsin. Seçimin hatırlanır.
 

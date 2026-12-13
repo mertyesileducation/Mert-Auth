@@ -112,6 +112,7 @@
         <button class="icon-btn menu-btn" data-menu="${a.id}" title="${t('card.options')}" aria-label="${t('card.options')}">⋮</button>
       </div>`;
     }).join('') || (accounts.length ? `<p class="muted">${t('noResults')}</p>` : '');
+    updateBackupBanner();
     tick();
   }
 
@@ -368,6 +369,9 @@
     a.download = `${t('export.file')}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    saveBackupInfo({ last: Date.now() });
+    updateBackupBanner();
+    toast(t('toast.backedUp'));
   };
   $('#importBtn').onclick = () => $('#importIn').click();
   $('#importIn').onchange = async e => {
@@ -400,6 +404,30 @@
     $('#setDlg').close();
     render();
     toast(t('toast.wiped'));
+  };
+
+  // ---------- Backup reminder ----------
+  // Shows a banner when there is no backup yet, or the last one is older than REMIND_DAYS.
+  // "Later" hides it for SNOOZE_DAYS.
+  const BACKUP = 'authEasy.backup';
+  const DAY = 86400000, REMIND_DAYS = 3, SNOOZE_DAYS = 2;
+  const backupInfo = () => { try { return JSON.parse(localStorage.getItem(BACKUP)) || {}; } catch { return {}; } };
+  const saveBackupInfo = info => localStorage.setItem(BACKUP, JSON.stringify(info));
+  function updateBackupBanner() {
+    const info = backupInfo(), now = Date.now();
+    const due = accounts.length > 0
+      && (!info.last || now - info.last >= REMIND_DAYS * DAY)
+      && (!info.snooze || now >= info.snooze);
+    $('#backupBanner').classList.toggle('hidden', !due);
+    if (due) {
+      const days = info.last ? Math.floor((now - info.last) / DAY) : 0;
+      $('#backupTitle').textContent = info.last ? t('backup.title', { n: days }) : t('backup.never');
+    }
+  }
+  $('#backupNow').onclick = () => $('#exportBtn').click();
+  $('#backupLater').onclick = () => {
+    saveBackupInfo({ ...backupInfo(), snooze: Date.now() + SNOOZE_DAYS * DAY });
+    updateBackupBanner();
   };
 
   // ---------- Startup ----------
@@ -441,6 +469,7 @@
     // Links with ?secret= or #otpauth://... (compatible with the old version)
     const params = new URLSearchParams(location.search);
     const incoming = params.get('secret') || (location.hash.startsWith('#otpauth') ? decodeURIComponent(location.hash.slice(1)) : '');
+    if (location.hash === '#add') { history.replaceState(null, '', location.pathname); openAdd(); }
     if (incoming) {
       history.replaceState(null, '', location.pathname);
       openAdd();
@@ -451,5 +480,4 @@
   document.addEventListener('langchange', () => { if (!$('#appRoot').classList.contains('hidden')) { refreshSettings(); render(); } });
   init();
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 })();

@@ -236,3 +236,29 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 .settings-list .item span { font-size: .85rem; color: var(--mut); }
 .hidden { display: none !important; }
 .lang-btn { font-size: .8rem; font-weight: 800; letter-spacing: .04em; }
+
+/* v2.0 */
+.table-scroll { overflow-x: auto; }
+.compare { min-width: 640px; }
+.compare th, .compare td { text-align: center; }
+.compare th:first-child, .compare td:first-child { text-align: left; color: var(--fg); }
+.compare td:nth-child(2) { color: inherit; font-weight: inherit; }
+.compare .us { background: color-mix(in srgb, var(--acc) 10%, transparent); }
+.compare th.us { color: var(--fg); font-weight: 800; }
+.compare .yes { color: var(--ok); font-weight: 700; }
+.compare .no { color: var(--mut); }
+.compare .mid { color: var(--warn); font-size: .85rem; }
+.install-card { display: flex; gap: 26px; align-items: flex-start; padding: 28px; }
+.install-card h3 { margin: 0 0 6px; font-size: 1.2rem; }
+.install-card .muted { margin: 0 0 18px; }
+.install-icon img { border-radius: 22px; box-shadow: var(--shadow); display: block; }
+.install-steps { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+@media (max-width: 640px) { .install-card { flex-direction: column; } }
+.banner {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 16px;
+  border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line));
+  background: color-mix(in srgb, var(--warn) 10%, var(--card));
+}
+.banner-ic { font-size: 1.5rem; }
+@media (max-width: 560px) { .banner { flex-wrap: wrap; } .banner > div:nth-child(2) { flex-basis: calc(100% - 50px); } }
+.compare td.us.yes { color: var(--ok); }

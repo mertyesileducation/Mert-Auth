@@ -1,0 +1,29 @@
+name: Release
+
+# Pushing a tag such as v2.0 creates a GitHub release with a ready-to-host zip of the site.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the zip
+        run: |
+          mkdir -p dist
+          zip -r "dist/auth-easy-${GITHUB_REF_NAME}.zip" \
+            index.html app.html app.js totp.js i18n.js pwa.js style.css sw.js \
+            manifest.webmanifest icon.svg icons vendor LICENSE.md README.md
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
+            --title "Auth Easy ${GITHUB_REF_NAME}" \
+            --notes-file .github/release-notes.md \
+            --latest

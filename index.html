@@ -11,6 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <script src="i18n.js"></script>
 </head>
@@ -22,6 +23,7 @@
     <nav class="links">
       <a href="#features" data-i18n="nav.features">Features</a>
       <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#install" data-i18n="nav.install">Install</a>
       <a href="#faq" data-i18n="nav.faq">FAQ</a>
       <a href="https://github.com/mertyesileducation/auth-easy" target="_blank" rel="noopener">GitHub</a>
     </nav>
@@ -41,12 +43,12 @@
         <p class="lead" data-i18n="hero.lead">Get the 6-digit code for GitHub, Google, Instagram and any site that supports 2FA, instantly in your browser. No install, no sign-up. Your keys never leave your device.</p>
         <div class="cta">
           <a class="btn lg" href="app.html" data-i18n="hero.start">Get started →</a>
-          <a class="btn lg ghost" href="#how" data-i18n="hero.how">How it works</a>
+          <a class="btn lg ghost" href="#install" data-i18n="hero.install">⬇ Install on computer</a>
         </div>
         <div class="trust">
           <span data-i18n="hero.t1">🔒 100% in your browser</span>
           <span data-i18n="hero.t2">📴 Works offline</span>
-          <span data-i18n="hero.t3">📱 Installable on your phone</span>
+          <span data-i18n="hero.t3">💻 Installs on your computer</span>
         </div>
       </div>
 
@@ -85,20 +87,53 @@
     </div>
   </section>
 
-  <section class="block">
-    <div class="wrap" style="max-width:760px">
+  <section class="block" id="compare">
+    <div class="wrap" style="max-width:900px">
       <h2 data-i18n="cmp.title">Why Auth Easy?</h2>
       <p class="sub" data-i18n="cmp.sub"></p>
-      <div class="card" style="overflow:hidden">
+      <div class="card table-scroll">
         <table class="compare">
-          <tr><th></th><th data-i18n="cmp.h.new">Auth Easy</th><th data-i18n="cmp.h.old">Mert Auth (old)</th></tr>
-          <tr><td data-i18n="cmp.r1"></td><td data-i18n="cmp.r1.n"></td><td data-i18n="cmp.r1.o"></td></tr>
-          <tr><td data-i18n="cmp.r2"></td><td data-i18n="cmp.r2.n"></td><td data-i18n="cmp.r2.o"></td></tr>
-          <tr><td data-i18n="cmp.r3"></td><td data-i18n="cmp.r3.n"></td><td data-i18n="cmp.r3.o"></td></tr>
-          <tr><td data-i18n="cmp.r4"></td><td data-i18n="cmp.r4.n"></td><td data-i18n="cmp.r4.o"></td></tr>
-          <tr><td data-i18n="cmp.r5"></td><td data-i18n="cmp.r5.n"></td><td data-i18n="cmp.r5.o"></td></tr>
-          <tr><td data-i18n="cmp.r6"></td><td data-i18n="cmp.r6.n"></td><td data-i18n="cmp.r6.o"></td></tr>
+          <thead>
+            <tr><th></th><th class="us">Auth Easy</th><th>Google Authenticator</th><th>Authy</th><th>Microsoft Authenticator</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="cmp.r1"></td><td class="us yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><td data-i18n="cmp.r2"></td><td class="us yes">✓</td><td class="no">✗</td><td class="no" data-i18n="cmp.authyDesk"></td><td class="no">✗</td></tr>
+            <tr><td data-i18n="cmp.r3"></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+            <tr><td data-i18n="cmp.r4"></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+            <tr><td data-i18n="cmp.r5"></td><td class="us yes">✓</td><td class="yes">✓</td><td class="no" data-i18n="cmp.authyPhone"></td><td class="yes">✓</td></tr>
+            <tr><td data-i18n="cmp.r6"></td><td class="us yes">✓</td><td class="mid" data-i18n="cmp.gaExport"></td><td class="no">✗</td><td class="no">✗</td></tr>
+            <tr><td data-i18n="cmp.r7"></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+          </tbody>
         </table>
+      </div>
+      <p class="hint" style="text-align:center;margin-top:12px" data-i18n="cmp.note"></p>
+    </div>
+  </section>
+
+  <section class="block" id="install">
+    <div class="wrap" style="max-width:900px">
+      <h2 data-i18n="inst.title">Install on your computer</h2>
+      <p class="sub" data-i18n="inst.sub"></p>
+      <div class="card install-card">
+        <div class="install-icon"><img src="icons/icon-192.png" alt="" width="88" height="88"></div>
+        <div style="flex:1">
+          <h3 data-i18n="inst.card.t">Auth Easy for Windows, macOS, Linux and ChromeOS</h3>
+          <p class="muted" data-i18n="inst.card.d"></p>
+          <div class="cta">
+            <button class="btn lg hidden" data-install data-i18n="inst.btn">⬇ Install Auth Easy</button>
+            <a class="btn lg ghost" href="app.html" data-i18n="inst.open">Open in browser</a>
+          </div>
+          <p class="hint hidden" data-installed data-i18n="inst.done"></p>
+          <div class="hint hidden" data-install-hint>
+            <p style="margin:14px 0 6px"><b data-i18n="inst.manual"></b></p>
+            <ul class="install-steps">
+              <li data-i18n-html="inst.chrome"></li>
+              <li data-i18n-html="inst.safari"></li>
+              <li data-i18n-html="inst.firefox"></li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -130,12 +165,13 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Mert Yeşil Education and Technology · <span data-i18n="footer.license">MIT License</span></span>
+    <span>© 2026 Mert Yeşil Education and Technology · <span data-i18n="footer.license">MIT License</span> · <a href="https://github.com/mertyesileducation/auth-easy/releases" target="_blank" rel="noopener">v2.0</a></span>
     <span><a href="https://github.com/mertyesileducation/auth-easy" target="_blank" rel="noopener" data-i18n="footer.source">Source code on GitHub</a></span>
   </div>
 </footer>
 
 <script src="totp.js"></script>
+<script src="pwa.js"></script>
 <script>
   // Theme
   const root = document.documentElement;
@@ -172,7 +208,6 @@
   setInterval(tick, 1000);
   list.onclick = () => { location.href = 'app.html'; };
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>

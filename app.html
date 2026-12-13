@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <script src="i18n.js"></script>
 </head>
@@ -33,6 +33,7 @@
     <div class="wrap">
       <a class="brand" href="./"><img src="icon.svg" alt="">Auth Easy</a>
       <div class="spacer"></div>
+      <button class="btn sm hidden" data-install data-i18n="inst.short">⬇ Install</button>
       <button class="icon-btn hidden" id="lockBtn" data-i18n-title="top.lock" title="Lock">🔒</button>
       <button class="icon-btn lang-btn" data-lang-btn data-i18n-title="btn.lang" title="Change language">TR</button>
       <button class="icon-btn" id="themeBtn" data-i18n-title="btn.theme" title="Toggle theme">🌓</button>
@@ -44,6 +45,12 @@
     <div class="toolbar" id="toolbar">
       <div class="search"><input class="input" id="search" data-i18n-ph="search.ph" placeholder="Search accounts…" autocomplete="off"></div>
       <button class="btn" id="addBtn2" data-i18n="add.btn">＋ Add account</button>
+    </div>
+    <div class="banner hidden" id="backupBanner" role="status">
+      <div class="banner-ic">💾</div>
+      <div style="flex:1"><b id="backupTitle"></b><div class="hint" data-i18n="backup.body"></div></div>
+      <button class="btn sm" id="backupNow" data-i18n="backup.now">Back up now</button>
+      <button class="btn sm ghost" id="backupLater" data-i18n="backup.later">Later</button>
     </div>
     <div class="list" id="list"></div>
     <div class="empty hidden" id="empty">
@@ -135,5 +142,6 @@
 <script src="totp.js"></script>
 <script src="vendor/jsQR.js" defer></script>
 <script src="app.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>
